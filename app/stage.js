@@ -429,6 +429,24 @@ function constrainArms(rig,group,hang,acting,typing,phone,t,sit,lie,overlay=null
     const talk=writing&&!reach;
     const l=a.distanceTo(b),m=b.distanceTo(c);
     let target=acting.blend>.002?handTarget(acting,sign):null;
+    if(target && acting.walk>0 && !overlay){
+      const w=acting.walk;
+      const swing=sign*acting.swing;
+      const span=l+m;
+      const armScale=span/4.96;
+      const dx=sign*2.51*armScale+neck.x-a.x;
+      const dz=.14+.92*swing;
+      const drop=Math.sqrt(Math.max(0,(span*.982)**2-dx*dx-dz*dz));
+      const relaxed=[
+        [sign*2.51,(a.y-neck.y-drop)/armScale,(a.z-neck.z+dz)/armScale],
+        [sign*.54,-2.4,-1.65],
+        [sign*.08,-1,.11+.19*swing]
+      ];
+      for(let i=0;i<3;i++){
+        for(let j=0;j<3;j++)target[i][j]+=(relaxed[i][j]-target[i][j])*w;
+      }
+      target[0][0]+=sign*.83*Math.sin(Math.PI*w);
+    }
     // The hand rests above the shoulder. Keep a little slack at the elbow.
     const lap=sit>.002&&sit>=lie;
     const resting=lie>.002&&lie>sit;
@@ -918,10 +936,11 @@ function create(canvas) {
       rig.Arm_L.rotation.z+=lift;
       rig.Arm_R.rotation.z-=lift;
     }
-    // A walking turn changes the torso focus, not the supported hand pose.
+    // Release both hands during the pivot, then follow the opposite foot.
     const walkingPose=route && !route.jump && !route.settle;
-    const tucked=damp('walkHands',walkingPose ? 1 : acting.blend,dt,12,4);
-    acting.blend=Math.max(acting.blend,tucked)*(1-smooth(busy))*(1-air);
+    acting.walk=smooth(damp('walkHands',walkingPose ? 1 : 0,dt,9,3));
+    acting.swing=damp('armStride',route?.feet ? (route.feet.R.reach-route.feet.L.reach)/3.4 : 0,dt,16,6);
+    acting.blend=Math.max(acting.blend,acting.walk)*(1-smooth(busy))*(1-air);
     // Crossfade directly from the supported rest, bypass the open bind pose.
     if(Math.max(hang,sit,lie,typing)>.001){
       const rest={...acting,blend:(1-weight)*(1-speed)*(1-air)*(1-smooth(Math.max(hang,sit,lie,typing)))};
