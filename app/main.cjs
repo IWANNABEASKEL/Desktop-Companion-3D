@@ -549,9 +549,9 @@ app.whenReady().then(async () => {
   }
   state={girl:'character_1',outfits:{},autonomy:false,context:false,telegram:false,language:'ru',...previous};
   for(const id of slots.ids)if(typeof state.slotNames?.[id]==='string')titles[id]=state.slotNames[id];
-  if (!state.language && !smoke) {
-    const choice = await dialog.showMessageBox({title:'Companion',message:'Язык / Language',buttons:['Русский','English'],defaultId:0,noLink:true});
-    state.language = choice.response === 1 ? 'en' : 'ru';
+  if (!smoke && !['ru','en'].includes(previous.language)) {
+    const choice = await dialog.showMessageBox({title:'Companion',message:'Choose your language · Выберите язык',buttons:['English','Русский'],defaultId:0,noLink:true});
+    state.language = choice.response === 1 ? 'ru' : 'en';
     save(file,state);
   }
   settings.language = state.language;
@@ -593,7 +593,10 @@ app.whenReady().then(async () => {
     if (!wc || !avatar.isVisible()) return;
     const pos=screen.getCursorScreenPoint(), box=avatar.getBounds();
     const area=display().workArea;
-    wc.send('look',{sit:travel?.jump&&travel.start==null?false:seated,x:pos.x-box.x,y:pos.y-box.y,
+    const inside = target && !ledge && !grip;
+    const boundary = inside ? windows.bounds(target, screen) : null;
+    const clipY = boundary ? Math.min(area.y + area.height, boundary.y + boundary.height) - box.y : null;
+    wc.send('look',{clipY: travel?.jump && travel.start == null ? null : clipY,sit:travel?.jump&&travel.start==null?false:seated,x:pos.x-box.x,y:pos.y-box.y,
       left:area.x-box.x,right:area.x+area.width-box.x,top:area.y-box.y,bottom:area.y+area.height-box.y});
   },16).unref();
   avatar.on('move', () => { if(panel?.isVisible())followChat(); if (balloon?.isVisible()) placeBalloon(); });

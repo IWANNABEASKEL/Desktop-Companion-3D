@@ -219,7 +219,7 @@ function radial(next) {
   const previousPage=page;
   page = next;
   const entries = {
-    main: [['Разговор', () => act('chat')], ['Героини', () => radial('girls')], ['Погладить', () => act('pet')], ['Движение', () => radial('move')], ['Музыка',()=>radial('music')], ['Настройки', () => radial('settings')],[state.appearance?.closeUp?label('В рост','Full body'):label('Ближе','Closer'),()=>act('zoom')],[label('Помощь','Assistant'),()=>radial('tasks')]],
+    main: [['Разговор', () => act('chat')], ['Слоты', () => radial('girls')], ['Погладить', () => act('pet')], ['Движение', () => radial('move')], ['Музыка',()=>radial('music')], ['Настройки', () => radial('settings')],[state.appearance?.closeUp?label('В рост','Full body'):label('Ближе','Closer'),()=>act('zoom')],[label('Помощь','Assistant'),()=>radial('tasks')]],
     tasks:[[label('Задача','Task'),()=>act('compose','agent')],[label('Напомни','Remind'),()=>act('compose','remind')],[label('Код','Code'),()=>act('compose','code')],[label('Правка','Edit'),()=>act('compose','edit')],[label('Список','List'),()=>act('compose','list')]],
     music:[[$('audio').paused?label('Мой файл','Local file'):'Пауза',music],
       [label('Звук ПК','PC audio')+(state.systemMusic?' ✓':''),()=>api.action('system-music')],
@@ -497,17 +497,26 @@ const ready = api.initial().then(async initial => {
   api.onDismiss(()=>{if(page)closeMenu()});
   api.onDrive(({x,y})=>{driveX=x;driveY=y});
 
-  api.onLook(({x,y,sit,top,bottom,left,right})=>{
+  const modelLayer = document.getElementById('body');
+  let lastClip = null;
+  api.onLook(({clipY, x,y,sit,top,bottom,left,right})=>{
     const prev=limitsMenu;limitsMenu={left,right,top,bottom};
     if(page&&(prev.left!==left||prev.top!==top||prev.bottom!==bottom||prev.right!==right))radial(page);
-    seated=sit;
+    seated = sit;
+    if (clipY !== lastClip) {
+      lastClip = clipY;
+      lastHit = null;
+      const bottomInset = clipY == null ? -innerHeight : modelLayer.offsetTop + modelLayer.offsetHeight - clipY;
+      modelLayer.style.transition = clipY == null ? 'clip-path 280ms ease-in' : 'none';
+      modelLayer.style.clipPath = 'inset(-1000px -1000px ' + bottomInset + 'px -1000px)';
+    }
     const rect=el.getBoundingClientRect();
     const bound=v=>Math.max(-1,Math.min(1,v));
     stage.pointer(bound((x-rect.left-rect.width*.5)/320),bound((rect.top+rect.height*.12-y)/260),now());
     if(down){lastHit=null;return}
     if(!page&&x===lastX&&y===lastY&&performance.now()-lastSample<76&&lastHit!==null)return;
     lastX=x;lastY=y;lastSample=performance.now();
-    const hit=page?buttonAt(x,y):stage.hit((x-rect.left)/rect.width,(y-rect.top)/rect.height);
+    const hit=page?buttonAt(x,y):(clipY == null || y < clipY) && stage.hit((x-rect.left)/rect.width,(y-rect.top)/rect.height);
     if(lastHit!==hit){api.hit(hit);lastHit=hit}
   });
   el.onpointerdown = event => {

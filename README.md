@@ -1,5 +1,38 @@
 # Desktop Companion 3D
 
+[Русская инструкция](#ru) · [Download ZIP](https://github.com/IWANNABEASKEL/Desktop-Companion-3D/archive/refs/heads/main.zip)
+
+A Windows desktop companion with four independent slots. Bring your own GLB model, animations and personality. Each slot has separate chat history and memory.
+
+## Quick start
+
+1. Install [Node.js LTS](https://nodejs.org/) with npm. Extract the entire ZIP to a writable folder.
+2. Put a self-contained glTF 2.0 model in `characters/character_1/model/character1.glb`.
+3. Use embedded clips or copy a compatible pack to `characters/character_1/animations/pack.json`. If a pack includes a **characters** folder, merge it with the one next to **01 Start.cmd**. Back up existing packs before replacing them. Procedural props appear automatically.
+4. Attach [Character Instructions.md](Character%20Instructions.md) to an AI chat and ask “Create an English profile for [name and description] following this example.” Save the plain text response in UTF-8 as `characters/character_1/persona/character1.txt`.
+5. Double-click **01 Start.cmd**. Allow time for the first dependency download. Choose English or Русский before the first avatar appears. Change the language later in Settings. This also sets the default chat reply language.
+6. Open Settings from the tray. Select slot 1 and preset `character_1`. For chat, enter your provider endpoint, model ID and API key if required. Test the connection.
+
+For slots 2–4 change both numbers in the paths. Renaming a button changes its label. The profile field `name` sets the conversational name. Restart after replacing files manually. Enable autonomy in the avatar menu for occasional walks and activities.
+
+## Your files and privacy
+
+**02 Enable Autostart.cmd** and **03 Disable Autostart.cmd** manage startup. **04 Open Saved Data.cmd** opens the slot folders under `%APPDATA%\Desktop Companion 3D\characters`.
+
+Chat sends your message and relevant history to the configured provider. Optional context can include the active app category. Use assets you have permission to use. Keep credentials and personal files private.
+
+For optional Telegram chat with slot 1, create a bot with @BotFather and send your bot /start. Place its token in `telegram_token.txt` and your numeric Telegram user ID in `telegram_owner_id.txt` directly under `%APPDATA%\Desktop Companion 3D`. Restart and enable Telegram in the avatar menu.
+
+## Creating compatible assets
+
+Export a GLB with embedded textures, unique bone names, correct scale and feet at ground level. Test embedded clips such as `idle`, `walk`, `talk`, `dance` and `sit`. External rotation tracks must match the skeleton, rest pose and local axes. See the [animation pack format](app/ANIMATION_PACK_FORMAT.md).
+
+---
+
+<a id="ru"></a>
+
+# Desktop Companion 3D на русском
+
 Компаньон рабочего стола для Windows. Вы выбираете модель, движения и характер. Приложение поддерживает четыре независимых слота.
 
 ## Первый запуск
@@ -8,14 +41,14 @@
 2. Скопируйте папку **characters** из совместимого набора движений рядом с **01 Start.cmd**. Подтвердите объединение папок.
 3. Положите модель в `characters/character_1/model/character1.glb`. Для встроенных движений GLB шаг 2 можно пропустить.
 4. Прикрепите [Character Instructions.md](Character%20Instructions.md) к сообщению в ИИ-чате и напишите «Создай профиль по образцу для [имя и описание персонажа]». Сохраните ответ в UTF-8 как `characters/character_1/persona/character1.txt`.
-5. Дважды нажмите **01 Start.cmd**. Дождитесь установки зависимостей. При следующих запусках окно терминала закрывается после проверки и запуска приложения.
+5. Дважды нажмите **01 Start.cmd**. Дождитесь установки зависимостей. Перед первым появлением модели выберите язык интерфейса и ответов. Позже язык можно изменить в настройках. При следующих запусках окно терминала закрывается после проверки и запуска приложения.
 6. В настройках через значок в трее выберите первый слот и пресет `character_1`. Укажите адрес API, модель и при необходимости ключ. Нажмите «Проверить API».
 
 Включите **Автономия** в меню персонажа для самостоятельных прогулок и занятий. Доступные занятия зависят от скелета и пакета движений.
 
 ## Telegram по желанию
 
-Для первого слота создайте своего бота в @BotFather и отправьте ему /start. Откройте **04 Open Saved Data.cmd**. В корне `%APPDATA%\Desktop Companion 3D` сохраните два текстовых файла, по одному значению без кавычек.
+Для первого слота создайте своего бота в @BotFather и отправьте ему /start. Откройте **04 Open Saved Data.cmd** и поднимитесь на одну папку вверх. В корне `%APPDATA%\Desktop Companion 3D` сохраните два текстовых файла, по одному значению без кавычек.
 
 | Файл | Содержимое |
 | --- | --- |
@@ -87,7 +120,7 @@ character_1/
 
 
 
-## Проверка с демомоделью
+## Названия файлов
 
 Файл `character1.glb` положите в `characters/character_1/model/`, а созданный профиль `character1.txt` — в `characters/character_1/persona/`. Для остальных слотов есть файлы `character2.glb`, `character3.glb`, `character4.glb`. Внутренние ID — `character_1` … `character_4`. Имя в меню можно менять в настройках, сохраняя прежние пути и ID. Название для ИИ читается из `name:` в профиле. При желании подпись в меню задайте отдельно.
 
