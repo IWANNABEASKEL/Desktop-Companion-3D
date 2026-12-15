@@ -36,7 +36,6 @@ export function performanceTrack(actor){
     }
     const kind=list[index];
     const [turn,lean,roll,pitch,joy,lids,pink]=stances[kind];
-    const settle=kind==='welcome'?ease(elapsed/1.18)*ease((4.2-elapsed)/1.28):0;
     const accent=actor==='character_2'?1.28:actor==='character_4'?1.1:actor==='character_3'?.78:.88;
     attention=mix(attention,watching?1:0,4.5);
     shock=mix(shock,stress,stress>shock?11:3.4);
@@ -66,7 +65,7 @@ export function performanceTrack(actor){
     face[2]=smile-.22*shock;
     face[3]=squint-.11*shock;
     face[4]=tilt*free;face[5]=chin*free;face[6]=0;face[7]=blush;
-    return {kind,blend,elapsed,holdTime:hold,settle,actor,yaw:yaw*free,support:support*free,face,asym,shock,
+    return {kind,blend,elapsed,holdTime:hold,actor,yaw:yaw*free,support:support*free,face,asym,shock,
       gazeX:focusX*glance,gazeY:focusY*glance,interest:expression*free};
   };
 }
@@ -74,27 +73,13 @@ export function performanceTrack(actor){
 // Wrist position measured from the neck in units of the original rig.
 // The final two vectors give the elbow pole and finger direction.
 export function handTarget(acting,sign){
-  const {actor,kind,elapsed,settle,holdTime}=acting;
+  const {actor}=acting;
   // The elbow pole is behind the rib cage. Wrists stay behind the jacket
   // even while gaze, hip load and expression are changing.
   const tucked=actor==='character_1'||actor==='character_4';
   const back=[[sign*(tucked?.83:1.14),sign>0?-4.83:-4.91,-2.28],
     [sign*(tucked?1.17:1.3),-2.43,-2.45],[-sign*.39,-1,-.18]];
-  if((['listen','aside','playful'].includes(kind)&&sign===-1)||(actor==='character_3'&&kind==='guarded'&&sign===-1)){
-    const w=ease(elapsed/1.5)*ease((holdTime-elapsed)/1.45);
-    const hip=kind!=='guarded'?[[sign*2.26,-5.27+.09*sign,.56+.23*sign],[sign*1.48,-2.7,-1.34],[sign*.03,-1,.1]]:[[-2.04,-3.68,.48],[-2.92,-2.6,-1.37],[.42,-.87,.32]];
-    const result=back.map((row,i)=>row.map((v,j)=>v+(hip[i][j]-v)*w));
-    result[0][0]+=sign*1.02*Math.sin(w*Math.PI);
-    return result;
-  }
   if(actor==='character_3')return [[sign*.91,-4.65,-2.28],[sign*1.16,-2.7,-2.42],[-sign*.45,-1,-.18]];
   if(actor==='character_4')return [[sign*.79,-4.75,-2.21],[sign*1.35,-2.31,-2.2],[-sign*.42,-1,-.2]];
-  if(actor==='character_2'&&kind==='welcome'&&sign<0&&settle>0){
-    const wave=Math.sin(elapsed*5.45);
-    const hello=[[-3.04+.19*wave,-.59,1.32],[-3.22,-2.63,.4],[-.12+.22*wave,1,.09]];
-    const result=back.map((row,i)=>row.map((v,j)=>v+(hello[i][j]-v)*settle));
-    result[0][0]-=2.15*Math.sin(settle*Math.PI);
-    return result;
-  }
   return back;
 }

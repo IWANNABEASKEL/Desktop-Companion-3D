@@ -475,7 +475,17 @@ function constrainArms(rig,group,hang,acting,typing,phone,t,sit,lie,overlay=null
     const bend=a.clone().addScaledVector(dir,along).addScaledVector(pole,Math.sqrt(Math.max(0,l*l-along*along)));
     orient(arm,elbow,bend,1);orient(elbow,wrist,goal,1);
     if(target){
-      if(tip)orient(wrist,tip,goal.clone().add(vec(...target[2])),.88);
+      if(tip){
+        const direction=vec(...target[2]).normalize();
+        if(!talk && !reach && !lap && !resting && (!overlay || overlay.bow)){
+          // Limit wrist flexion relative to the solved forearm during idle sweeps.
+          const forearm=goal.clone().sub(bend).normalize();
+          const rotation=new T.Quaternion().setFromUnitVectors(forearm,direction);
+          const limited=new T.Quaternion().rotateTowards(rotation,.55);
+          direction.copy(forearm).applyQuaternion(limited);
+        }
+        orient(wrist,tip,goal.clone().add(direction),.88);
+      }
       if((lap||overlay?.bow)&&!talk&&!reach&&tip){
         // Rotate around the long axis of the hand, thumb facing the
         // other knee. Support the palm on the lap instead of cupping it.
@@ -552,6 +562,7 @@ function create(canvas) {
     lastLetter=t;letter=c;
   }
   let rawDrive=0,rawVertical=0;
+  let reservedTime=0;
   let track,shaking=0,priorX=0,priorY=0;
   let held=false,weight=0,drive=0,vertical=0,angle=0,velocity=0,legLag=0,legV=0,gripAt=0;
   function interact(close,side,seat=false,drag=!!side,vx=0,vy=0){
@@ -660,7 +671,6 @@ function create(canvas) {
     if(t>=hobbyEnd||!['read','write','play_piano','decorate'].some(name=>current.pack?.clips[name]?.procedural))hobbyEnd=0;
     if(held||pet||route||writingNow||hanging||lying||active!=='neutral')hobbyEnd=0;
     hobby=damp('pastime',t<hobbyEnd?1:0,dt,7,1.75);
-    const bow=damp('bow',current.id==='character_1'&&active==='shy'&&!held&&!route&&!pet&&!writingNow&&!hanging&&!lying?1:0,dt,7.1,1.9);
     stroke=follow(stroke,pet?clamp(mouseX*4.7,-1,1):0,5.6);
     const speaking=t-lastLetter<.21||voice.length>0&&t-start<(voice.at(-1)?.time||0);
     const change=Math.hypot(drive-priorX,vertical-priorY)/dt;
@@ -669,6 +679,11 @@ function create(canvas) {
     const idleFreedom=(1-typing)*(1-weight)*(1-sit)*(1-hang)*(1-lie)*(1-groove*.8)*
       (1-clamp((route?.move||0)+(route?.air||0)+Math.abs(route?.turn||0)));
     const acting=track(t,dt,idleFreedom*(1-.75*hobby),t-lastMoved<1.65,speaking,shaking);
+    // Only start a two-handed gesture in a settled idle pose.
+    const reserved=acting.kind==='reserved' && !held && !route && !pet && !writingNow &&
+      !hanging && !lying && !seated && idleFreedom>.97 && hobby<.01 && groove<.01;
+    reservedTime=reserved ? reservedTime+dt : 0;
+    const bow=damp('bow',reservedTime>2.5 && acting.holdTime-acting.elapsed>1.1 ? 1 : 0,dt,6,1.65);
     // The categorical expression is brief. Keep a softer version of the
     // requested mood in the brow, eyes and posture while it fades.
     const carry=active==='neutral'?.30*Math.exp(-Math.max(0,t-until)/90):1;
