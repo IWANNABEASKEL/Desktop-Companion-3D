@@ -103,7 +103,7 @@ export function pastimePose(id,s,t){
  if(id==='character_4')return [[s*1.105,-3.17+bob(t),1.93],[s*1.91,-2.79,-1.08],[-s*.06,-.3,1]];
  if(id==='character_2')return s>0?[paperPoint(t,v(1.46,-.34,-.28)).toArray(),pole,[-.94,.14,.18]]:
    [writingPose(t).wrist.toArray(),[-2.59,-2.78,-.89],[.87,-.41,.16]];
- return s>0?[[1.31,-4.265+bob(t),2.73],pole,[-.74,.05,.76]]:[[-1.09-.99*release(t),-1.61+cherry(t)+.32*release(t),2.86],pole,[.74,-.33,.28]];
+ return s>0?[[1.24,-4.28+bob(t),2.76],pole,[-.74,.05,.76]]:[[-1.09-.99*release(t),-1.61+cherry(t)+.32*release(t),2.86],pole,[.74,-.33,.28]];
 }
 
 export function dancePose(id,s,p,fast){

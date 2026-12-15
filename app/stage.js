@@ -176,10 +176,13 @@ function clothGuard(parts,rig){
   const cloth=[...parts.values()].find(m=>m.name==='skirt');
   const names=['LegD_L','KneeD_L','LegD_R','KneeD_R'];
   const legs=names.map(()=>vec());
-  cloth.material.customProgramCacheKey=()=> 'pleated-skirt-v2';
+  cloth.geometry.computeBoundingBox();
+  const waistY=cloth.geometry.boundingBox.max.y;
+  cloth.material.customProgramCacheKey=()=> 'pleated-skirt-v3';
   cloth.material.onBeforeCompile=shader=>{
     shader.uniforms.legs={value:legs};
-    shader.vertexShader='uniform vec3 legs[4];\n'+shader.vertexShader.replace('#include <skinning_vertex>',`
+    shader.uniforms.waistY={value:waistY};
+    shader.vertexShader='uniform float waistY; uniform vec3 legs[4];\n'+shader.vertexShader.replace('#include <skinning_vertex>',`
       #include <skinning_vertex>
       float top=.5*(legs[0].y+legs[2].y);
       float depth=top-transformed.y;
@@ -195,16 +198,22 @@ function clothGuard(parts,rig){
         float pad=r-d;
         float overlap=pad>.12?pad:pow(max(0.,pad+.12),2.)/.48;
         transformed+=diff*(overlap/d)*smoothstep(-.35,.5,depth);
-        // When the thighs point forward, the front pleats must span the
-        // lap as one sheet. Never project a vertex between the knees.
-        float rise=smoothstep(.34,.84,ab.z/length(ab));
-        float front=smoothstep(-.29,1.1,position.z+.34);
-        float lateral=1.-smoothstep(1.95,3.04,abs(transformed.x));
-        float dz=clamp((depth+.95)/max(.72,-ab.y),.0,1.);
-        float rim=mix(a.z,b.z,dz)+.99+.04*position.z;
-        float amount=rise*front*lateral*smoothstep(-1.05,.05,depth);
-        transformed.z+=amount*max(0.,rim-transformed.z);
-
+        // Bend the pleats around the upper thigh, retaining the rest length.
+        float rise=smoothstep(.38,.9,ab.z/length(ab));
+        float front=smoothstep(-1.12,.56,position.z);
+        float side=smoothstep(1.52,2.52,abs(position.x));
+        float along=max(0.,waistY-position.y);
+        float angle=atan(ab.z,max(.01,-ab.y));
+        float bend=angle*(1.-.36*side);
+        float fold=position.z-1.39;
+        float reach=along*sin(bend)+.28*fold;
+        float drop=along*cos(bend)+.39*smoothstep(1.4,3.35,along);
+        vec2 lap=vec2(top+1.36-drop+.16*fold,a.z+1.12+reach);
+        float thighY=a.y+ab.y*clamp((lap.y-a.z)/max(.01,ab.z),0.,1.);
+        float surface=thighY+1.13-.065*along+.14*fold;
+        lap.x=max(lap.x,surface-.87*side);
+        float fit=rise*front*smoothstep(.1,1.35,along);
+        transformed.yz=mix(transformed.yz,lap,fit);
       }
     `);
   };
@@ -909,7 +918,10 @@ function create(canvas) {
       rig.Arm_L.rotation.z+=lift;
       rig.Arm_R.rotation.z-=lift;
     }
-    acting.blend*=1-smooth(busy);
+    // A walking turn changes the torso focus, not the supported hand pose.
+    const walkingPose=route && !route.jump && !route.settle;
+    const tucked=damp('walkHands',walkingPose ? 1 : acting.blend,dt,12,4);
+    acting.blend=Math.max(acting.blend,tucked)*(1-smooth(busy))*(1-air);
     // Crossfade directly from the supported rest, bypass the open bind pose.
     if(Math.max(hang,sit,lie,typing)>.001){
       const rest={...acting,blend:(1-weight)*(1-speed)*(1-air)*(1-smooth(Math.max(hang,sit,lie,typing)))};

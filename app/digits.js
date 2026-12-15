@@ -60,10 +60,10 @@ export function articulate(current,t,hobby,typing,song,dance,phase,bookTime){
    const center=craft?(berry?v(-.99*release(bookTime),-2.38+.32*release(bookTime)+cherry(bookTime)+.035*Math.sin(bookTime*2.6),3.26):writingPose(bookTime).grip):null;
    if(craft)hand(berry?v(.84,-.46,.28):v(.86,-.22,.43),v(.15,0,-1),curl);
    const support=curl&&s>0&&(id==='character_2'||berry);
-   if(support)hand(berry?v(-1,-.076,.16):paperVector(v(-1,-.045,.12)),berry?v(0,0,1):paperVector(v(0,0,1)),curl);
+   if(support)hand(berry?v(-1,-.071,.09):paperVector(v(-1,-.045,.12)),berry?v(0,0,1):paperVector(v(0,0,1)),curl);
    const thumb=[0,1,2].map(k=>bone('Thumb'+k));
    if(support&&thumb.every(Boolean)){
-     const p=berry?v(.88,-3.865+bob(bookTime),3.78):paperPoint(bookTime,v(.92,-.22,.63));
+     const p=berry?v(.9,-3.89+bob(bookTime),3.91):paperPoint(bookTime,v(.92,-.22,.63));
      reach(...thumb,toWorld(p),v(.68,-.18,1).applyQuaternion(group.quaternion),curl);
    }else if(craft&&thumb.every(Boolean)){
      reach(...thumb,toWorld(center.clone().add(v(0,.02,berry?-.18:-.068))),v(-.3,.4,-1).applyQuaternion(group.quaternion),curl);
@@ -88,7 +88,7 @@ export function articulate(current,t,hobby,typing,song,dance,phase,bookTime){
        const bend=.124+j*.016;
        bones.forEach((b,i)=>b.rotation.z+=(-s*bend*[.59,1,.52][i]-b.rotation.z)*book);
      }else if(support){
-       bones.forEach((b,i)=>b.rotation.z+=(-(.021+j*.003)*[.68,1,.6][i]-b.rotation.z)*curl);
+       bones.forEach((b,i)=>b.rotation.z+=(-(berry ? [.019,.035,.032][i]+j*.003 : (.021+j*.003)*[.68,1,.6][i])-b.rotation.z)*curl);
      }else if(keys&&song){
        const idx=s>0?1:0;
        const key=s>0?9+j:4-j;
