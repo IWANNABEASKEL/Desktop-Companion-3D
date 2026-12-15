@@ -1,0 +1,17 @@
+/app/node_modules/
+/app/avatar.js
+/app/*.exe
+/app/*.log
+/app/*-result.json
+.env*
+/characters/**
+!/characters/**/
+!/characters/**/.gitkeep
+!/characters/README.md
+*.glb
+*.gltf
+*.vrm
+*.lnk
+
+/props/*
+!/props/README.md

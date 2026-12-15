@@ -1,0 +1,123 @@
+*{box-sizing:border-box}
+:root{color-scheme:dark;font:14px/1.45 "Segoe UI Variable","Segoe UI",sans-serif;color:#fff9ff;--ink:#221c38;--pearl:#ffe1fc;--rim:1px solid #f3ecff61;--glass:#1b1927fa;--shadow:inset 0 1px 1px #fff3,0 4px 10px #19093c50;--pop:cubic-bezier(.16,.88,.26,1.14)}
+html,body{height:100%;margin:0;overflow:hidden;background:transparent}
+[hidden]{display:none!important}
+button,textarea{font:inherit;color:inherit;background:none;border:0;padding:0}
+button{cursor:pointer;user-select:none;transition:background .18s,scale .23s var(--pop),filter .2s,opacity .2s}
+button:hover{filter:brightness(1.17)}
+button:focus-visible{outline:2px solid #f3bbff;outline-offset:2px}
+button:disabled{opacity:.52;filter:grayscale(.65);cursor:wait}
+svg{display:block;width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+#desktop,#radial{position:absolute;inset:0}
+#body{position:absolute;top:71px;left:137px;width:246px;height:309px;transform-origin:bottom center}
+#sprite,#sprite canvas{display:block;width:100%;height:100%;filter:none;touch-action:none}
+#sprite{transition:transform .42s cubic-bezier(.2,.75,.25,1)}#sprite canvas{pointer-events:none}#sprite,#sprite:focus,#sprite:focus-visible,#model{outline:none;user-select:none;-webkit-user-drag:none}
+#radial{pointer-events:none;transition:opacity .15s,transform .2s;opacity:0;transform:scale(.94);transform-origin:50% 45%}
+#radial.visible{pointer-events:auto;opacity:1;transform:none}
+.slot{position:absolute;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;width:70px;height:70px;border-radius:50%;font-weight:550;font-size:11px;line-height:1.16;letter-spacing:-.13px;background:#242031fb;border:var(--rim);box-shadow:inset 1px 1px 5px #ffeaff40,inset -2px -3px 8px #998bee33,0 4px 10px #21113752;translate:-50% -50%;animation:rise .37s var(--pop) both;animation-delay:var(--delay,0ms)}
+.slot svg{color:#f1ccff;width:20px;height:20px}
+.slot:nth-child(2n) svg{color:#cfdaff}
+
+.slot:enabled:active,#send:active{scale:.93}
+.slot.back{height:40px;width:88px;border-radius:28px;background:#ebd7fa;color:var(--ink);font-size:13px;font-weight:650}
+@keyframes rise{from{opacity:0;transform:translate(var(--dx),28px) scale(.38)}to{opacity:1;transform:none}}
+#speech,form{position:relative;background:var(--glass);box-shadow:var(--shadow);border:var(--rim);border-radius:26px}
+#speech{margin:10px auto 0;padding:14px 19px;font-size:16px;line-height:1.42;white-space:pre-wrap;overflow-wrap:anywhere;transform-origin:50% 100%;cursor:pointer;animation:bloom .32s var(--pop) both}
+#speech:after,#speech:before{content:"";position:absolute;background:#3e384f;border:1px solid #ecd8ff99;left:var(--tail,50%);border-radius:50%;width:8px;height:8px;bottom:-13px}
+#speech:before{width:4px;height:4px;bottom:-21px;margin-left:6px}
+#speech.measuring{position:fixed;left:0;top:0;visibility:hidden;animation:none}
+#speech.out{animation:fold .175s ease-in both}
+#more{display:block;margin:7px 0 0 auto;color:#f4cfff;font-size:12px;font-weight:600}
+#more:hover{text-decoration:underline}
+#chat{height:100%;display:flex;align-items:end;padding:10px 10px 13px}
+form{display:grid;align-items:center;grid-template-columns:auto minmax(0,1fr) 34px 22px;width:100%;gap:8px;padding:8px 10px 8px 9px;opacity:0;transform-origin:100% 90%}
+#chat[data-side=right] form{transform-origin:0 90%}
+#chat.entered form{animation:bloom .32s var(--pop) both}
+#chat.entered.leaving form{animation:none;opacity:1}
+
+
+#speech,form{border:1px solid #ffffff65;box-shadow:inset 0 1px 3px #fff3,0 4px 9px #100d2044}
+#speech{border-radius:21px;padding:13px 18px;line-height:1.46;font-weight:450}
+
+
+#actor{font-size:12px;letter-spacing:.15px;color:#f4e6ff;font-weight:600;border-radius:22px;line-height:30px;padding:0 11px;background:#e0beff1c;border:1px solid #f2e5ff29}
+#chat form{border-radius:27px}
+#chat form:focus-within{border-color:#ead9ff99;box-shadow:inset 0 1px 3px #fff2,0 3px 9px #160e2850}
+#chat textarea::placeholder{color:#cdc8d5;font-size:14px}
+textarea{width:100%;min-width:0;height:36px;max-height:216px;resize:none;outline:none;padding:7px 5px;font:15px/22px "Segoe UI",sans-serif;scrollbar-width:none;overflow-wrap:anywhere;caret-color:#fac8ff}
+textarea::placeholder{color:#ddd3ebbc}
+#send,#close{display:grid;place-items:center;border-radius:50%}
+#send{background:#e1cef8;color:#2d2040;height:34px;box-shadow:0 2px 6px #21162b4d}
+#send:disabled{animation:pulse 1.1s ease-in-out infinite alternate}
+#close{height:27px;font:21px/1 "Segoe UI";color:#dfceeb}
+#close:hover{background:#ffffff1a}
+#chat-error{grid-column:1/-1;color:#ffd2df;overflow-wrap:anywhere;font-size:13px;margin:0 5px}
+@keyframes pulse{to{opacity:.9;scale:.91}}
+@keyframes bloom{from{transform:translateY(12px) scale(.83);opacity:0}to{opacity:1;transform:none}}
+@keyframes fold{to{transform:translateY(10px) scale(.88);opacity:0}}
+@media(prefers-reduced-motion:reduce){*{animation-duration:1ms!important;transition:none!important}}
+#furniture{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}
+#desktop{isolation:auto}
+#radial{z-index:4}
+#chat,#speech{position:relative;z-index:4}
+
+
+
+
+
+
+
+/* Logical hit boxes stay aligned with the native overlay at any display scale. */
+#radial.visible{pointer-events:none}
+#radial.visible .slot{pointer-events:auto}
+#radial .slot,#radial .slot.back{
+ width:112px;height:43px;border-radius:23px;flex-direction:row;gap:7px;
+ padding:0 8px;line-height:1.2;font-size:12px;font-weight:600;white-space:nowrap;
+ letter-spacing:0;--dx:0px;transition:scale .2s var(--pop),color .18s
+}
+#radial .slot svg{width:17px;height:17px;flex:none}
+#radial .slot[aria-pressed]{gap:5px;font-size:11.5px}
+#radial .slot[aria-pressed]::after{content:"";width:6px;height:6px;border-radius:100%;background:#ac9fbc;flex:none}
+#radial .slot[aria-pressed=true]::after{background:#90ffd3;box-shadow:0 0 7px #74ffca}
+#radial .slot:hover{scale:1.045}
+#radial .slot:active{scale:.96}
+#radial .slot.back{color:#241835}
+#chat form{grid-template-columns:auto minmax(0,1fr) 34px 28px;gap:7px;padding:8px 11px}
+#chat #close{height:28px;width:28px;align-self:center;justify-self:center}
+#chat #close svg{width:15px;height:15px;stroke-width:2}
+#chat #send svg{width:19px;height:19px}
+#chat #actor{padding:0 4px;line-height:20px}
+#speech{font-size:15px;line-height:1.5;letter-spacing:.05px}
+#speech,#radial .slot:not(.back),#chat textarea{text-shadow:0 1px 2px #140f26aa}
+#body{pointer-events:none}#sprite{pointer-events:auto}
+@keyframes rise{from{opacity:0;transform:translate(calc(var(--dx)*.6),8px) scale(.8)}to{opacity:1;transform:none}}
+
+#radial .track span{font-size:10.5px;line-height:1.07;text-wrap:balance;white-space:normal;overflow-wrap:anywhere}
+#radial .track svg{display:none}
+
+#radial{transition:opacity .17s,transform .22s,translate .18s ease-out}
+#chat form,#speech{backdrop-filter:blur(9px) saturate(1.12)}
+
+
+#furniture[hidden]{display:none!important}
+#radial.visible .slot.departing{pointer-events:none}
+#radial{transform-origin:50% 31%;transition:opacity 185ms ease,transform 240ms cubic-bezier(.22,.7,.26,1),translate 250ms ease}
+#radial .slot{animation-duration:310ms;animation-timing-function:cubic-bezier(.19,.77,.27,1)}
+#sprite{transition:transform 510ms cubic-bezier(.4,0,.18,1)}
+#chat.entered form,#speech:not(.out):not(.measuring){animation-timing-function:cubic-bezier(.21,.72,.25,1)}
+@keyframes rise{from{opacity:0;transform:translate(calc(var(--dx)*.45),5px) scale(.93)}to{opacity:1;transform:none}}
+@keyframes bloom{from{transform:translateY(7px) scale(.94);opacity:0}to{transform:none;opacity:1}}
+@keyframes fold{to{transform:translateY(5px) scale(.96);opacity:0}}
+
+/* Flat translucent surfaces. A single compositor layer for each control. */
+#radial .slot,#radial .slot.back,#speech,#chat form{
+  background:rgb(42 36 57 / 96%);border:1px solid #ebdfff4f;
+  color:#fbf8ff;box-shadow:0 3px 8px #100d203b;
+}
+#radial .slot,#radial .slot.back{border-radius:16px;transition:scale .22s ease,background-color .18s,border-color .18s}
+#radial .slot svg,#radial .slot.back{color:#decbff}
+#radial .slot:enabled:hover{background:#483b61;filter:none;border-color:#dfcbff94;scale:1.035}
+#radial .slot:enabled:active{background:#554373;scale:.97}
+#radial .slot span{overflow:hidden;text-overflow:ellipsis;min-width:0}
+#radial .slot.track span{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;font-size:11px}
+#speech,#chat form{backdrop-filter:none}

@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' file: blob: data:; connect-src 'self' file: blob: data:; media-src 'self' file:; style-src 'self'; script-src 'self'">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Desktop Companion 3D</title>
+<link rel="stylesheet" href="style.css"><script defer src="language.js"></script><script defer src="dialogue-sound.js"></script><script defer src="avatar.js"></script><script defer src="renderer.js"></script></head>
+<body>
+<main id="chat" hidden>
+  <form><strong id="actor"></strong><textarea id="message" rows="1" wrap="soft" maxlength="4000" aria-label="Сообщение" placeholder="Написать сообщение…" required></textarea><button id="send" aria-label="Отправить"><svg viewBox="0 0 24 24"><path d="M12 20V4m-7 7 7-7 7 7"/></svg></button><button type="button" id="close" aria-label="Закрыть"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6"/></svg></button><p id="chat-error" role="status" hidden></p></form>
+</main>
+<main id="desktop" hidden>
+  <section id="speech" hidden><div id="line" aria-live="polite"></div><button id="more" hidden></button></section>
+  <div id="body"><button id="sprite" aria-label="Открыть разговор, правой кнопкой открыть меню">
+    <canvas id="model"></canvas>
+  </button></div>
+  <div id="radial" aria-label="Меню персонажа" inert></div>
+  <audio id="audio" loop></audio>
+</main>
+</body></html>

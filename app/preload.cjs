@@ -1,0 +1,35 @@
+
+const { contextBridge, ipcRenderer } = require('electron');
+const receive = name => callback => ipcRenderer.on(name, (_, value) => callback(value));
+contextBridge.exposeInMainWorld('companion', {
+  checkApi: () => ipcRenderer.invoke('api-check'),
+  settings: value => ipcRenderer.invoke('settings', value),
+  onCompose:receive('compose'),
+  onPeak:receive('peak'),onFavorite:receive('play-favorite'),
+  onVoice: receive('voice-line'),
+  onSlotName: receive('focus-slot-name'),
+  choosePreset: (id,name) => ipcRenderer.invoke('slot-preset',id,name),
+  openSlotFolder: (id,target) => ipcRenderer.invoke('slot-folder',id,target),
+  slotModel: id => ipcRenderer.invoke('slot-model',id),
+  importSlot: (id,kind) => ipcRenderer.invoke('slot-import',id,kind),
+  renameSlot: (id,name) => ipcRenderer.invoke('slot-rename',id,name),
+  initial: () => ipcRenderer.invoke('initial'),
+  select: (girl, outfit) => ipcRenderer.invoke('select', girl, outfit),
+  chat: text => ipcRenderer.invoke('chat', text),
+  action: (name, value) => ipcRenderer.invoke('action', name, value),
+  hit: value => ipcRenderer.send('hit', value),
+  menu: open => ipcRenderer.send('menu', open),
+  levels: value=>ipcRenderer.send('levels',value), practiceState: actor=>ipcRenderer.send('practice-state',actor),
+  media: playing => ipcRenderer.send('media', playing),
+  onCancelGrip:receive('cancel-grip'),
+  grip:point=>ipcRenderer.send('grip',point),
+  articulate:s=>ipcRenderer.send('articulate',s),onGlyph:receive('articulate'),
+  fit: size=>ipcRenderer.send('fit',size),
+  notify: text=>ipcRenderer.send('notice',text),
+  onLimits: receive('limits'),
+  hideSpeech: () => ipcRenderer.send('speech-hide'), onEmotion: receive('emotion'),
+  frame: stamp => ipcRenderer.send('frame', stamp),
+  onState: receive('state'), onSpeech: receive('speech'), onSpeechProgress: receive('speech-progress'), onSpeechCancel: receive('speech-cancel'), onWalk: receive('walk'),
+  onOutside:receive('outside'),onDismiss:receive('dismiss'),onDrive:receive('drive'),
+  onLook: receive('look'), onPractice: receive('practice'), onWriting: receive('writing'), onPet: receive('pet'), onFocus: receive('focus'), onChatSide: receive('chat-side'), onChatShow: receive('chat-show')
+});

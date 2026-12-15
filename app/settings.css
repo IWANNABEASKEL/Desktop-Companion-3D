@@ -1,0 +1,41 @@
+*{box-sizing:border-box}
+:root{color-scheme:dark;font:14px "Segoe UI",sans-serif;color:#f9f3ff;background:#211c32;accent-color:#e4b7fa}
+body{margin:0;height:100vh;background:#211c32}
+main{padding:12px 20px}
+header,.locale,section,.scale{display:flex;align-items:center;gap:8px}
+header{justify-content:space-between;-webkit-app-region:drag;margin-bottom:12px}
+h1{font-size:23px;margin:0;font-weight:600;letter-spacing:-.7px}
+button,input,select{font:inherit;color:inherit;border:1px solid #ffffff2a;border-radius:12px;background:#1a1529;padding:7px 10px;transition:background .18s,scale .2s}
+button{border-radius:20px;cursor:pointer;background:#46385c;padding:8px 14px}
+button:hover{background:#654d7a}
+button:active{scale:.95}
+button:disabled{opacity:.6}
+input:focus,select:focus{outline:2px solid #ddbfff}
+button#exit{font-size:23px;line-height:24px;padding:4px;width:34px;-webkit-app-region:no-drag}
+#save{font-weight:600;color:#291e3c;background:#e4cbfa;margin-right:5px}
+.locale{justify-content:space-between}
+fieldset,section{border:1px solid #e6d3ff33;background:#ffffff06;padding:12px 15px;border-radius:20px;margin:7px 0}
+fieldset{display:grid;grid-template-columns:1fr auto;gap:6px 5px}
+legend{font-weight:600;color:#e9cdfb}
+label{font-size:13px;color:#eddef8}
+fieldset label:not(:first-of-type,.zen){grid-column:1/-1}
+input:not([type=hidden],[type=checkbox]),fieldset select{display:block;width:100%;margin-top:4px;color:#fff}
+.zen{align-self:end;margin-bottom:7px}
+input[type=checkbox]{vertical-align:middle}
+section{flex-wrap:wrap;justify-content:space-between;padding:9px 15px}
+.scale{width:100%}.scale span{margin-right:auto}.scale button{padding:3px;width:30px;font-size:16px}
+#sample{font-size:12px;padding:6px 10px}
+output{width:44px;text-align:center}
+p{font-size:12px;line-height:1.35;color:#c9bdda;grid-column:1/-1;margin:0}
+#status{margin-top:8px;overflow-wrap:anywhere;color:#f4d9ff}
+#furniture{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+main{position:relative}
+
+option{background:#211f33}
+
+body{background:#221d30;overflow:auto;scrollbar-width:thin}
+button#exit{display:grid;place-items:center;height:34px}
+#exit svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+main{animation:enter .32s cubic-bezier(.16,.82,.32,1) both}
+@keyframes enter{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){main{animation:none}}
